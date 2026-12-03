@@ -112,3 +112,20 @@
   .lib-reader-bookmarks-heading{align-items:flex-start}
   .lib-chapter-panel{align-items:stretch;flex-direction:column}
 }
+
+
+/* Reading focus mode: reclaim vertical space while narration is active */
+.lib-reader.is-focus-reading .lib-reader-progress,
+.lib-reader.is-focus-reading .lib-reader-bookmarks-panel,
+.lib-reader.is-focus-reading #readerChapterPanel{display:none!important}
+.lib-focus-toggle{margin-left:auto;border-color:#9bc9c4;color:#17645f;background:#eff9f7;font-weight:700}
+.lib-focus-toggle:hover{background:#dff2ef}
+.lib-reader.is-focus-reading .lib-reader-layout{padding-top:7px}
+.lib-reader.is-focus-reading .lib-pdf-canvas-wrap,
+.lib-reader.is-focus-reading .lib-reader-index,
+.lib-reader.is-focus-reading .lib-reader-text{max-height:calc(100vh - 245px)}
+@media(max-width:680px){
+ .lib-focus-toggle{margin-left:0}
+ .lib-reader.is-focus-reading .lib-reader-layout{padding-top:4px}
+ .lib-reader.is-focus-reading .lib-pdf-canvas-wrap{height:58vh;max-height:58vh}
+}
