@@ -141,5 +141,8 @@ window.TOPIC_CATALOG = {
   ],
   "Microbiology": [
     "001 General Microbiology"
+  ],
+  "Pathology": [
+    "001 Cellular Genetics, Adaptations And Injury"
   ]
 };
