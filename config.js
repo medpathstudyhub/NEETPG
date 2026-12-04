@@ -5,5 +5,5 @@
  */
 window.EMAIL_CONFIG = {
   enabled: true,
-  appsScriptUrl: "https://script.google.com/macros/library/d/1INR5fPNAaUaiSsvOqUXT3fl86FjM3ahvK6P2SJRSYi4RRYVjzkd7ZADp/3"
+  appsScriptUrl: "https://script.google.com/macros/s/AKfycbxohtSPt5UjVEvINNOYwtaSXJBQ6AFANVn7lhE49l9nYYW_wpaqr-o6O5B5D6A8YSRX/exec"
 };
