@@ -69,6 +69,3 @@ jobs:
             - Appends only new questions (duplicate IDs/text are skipped).
             - Removes the processed queue file from this PR.
             - Requires review before merging to main.
-          labels: |
-            question-bank
-            automated-publish
