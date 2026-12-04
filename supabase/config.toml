@@ -2,3 +2,6 @@ project_id = "jzhxnhncluxijbipecdn"
 
 [functions.library-storage]
 verify_jwt = true
+
+[functions.question-bank-publish]
+verify_jwt = true
