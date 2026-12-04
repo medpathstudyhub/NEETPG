@@ -159,3 +159,14 @@ Open `login.html` to sign in. Change `LOGIN_USERNAME` and `LOGIN_PASSWORD` in `p
 ## Subject-wise question bank architecture
 
 The live student/admin pages load the 19 files under `questions/` followed by `question-loader.js`. The loader combines them into `window.QUESTION_BANK` so existing Full Test and practice-mode code can keep using the same shared array. Use Admin → Question Bank → “Download subject-wise question files (.zip)” after edits, then extract the ZIP and publish its `questions/` folder and `question-loader.js`. Keep the script tags in all HTML pages unchanged. Do not replace the live loader with `questions.js.backup`.
+
+
+## Secure subject-wise question publishing
+
+- The optional Admin publisher creates a GitHub branch and review Pull Request for one subject file; it never writes directly to main. The existing ZIP export remains the backup.
+- Publishing requires an active Supabase account whose profiles.role is exactly super_admin. The Edge Function verifies the JWT and role server-side.
+- Deploy supabase/functions/question-bank-publish to the MEDPATH Supabase project with JWT verification enabled.
+- Configure the Supabase Edge Function secret GITHUB_TOKEN with a fine-grained GitHub token limited to this repository and Contents (read/write) plus Pull requests (read/write) permissions. Optional secrets: GITHUB_OWNER, GITHUB_REPO, GITHUB_BASE_BRANCH. Never put this token in browser JavaScript.
+- Only one MEDPATH question-publishing PR may remain open at a time, preventing overlapping updates.
+- The server adds new question IDs only. It rejects ID conflicts and duplicate question text and never overwrites existing questions. Use the ZIP export for edits, deletions, and full-bank maintenance.
+- Backblaze B2 is intentionally disabled for new Digital Library uploads (enableB2Storage: false). Supabase Storage remains active. Legacy B2 code is retained for older records and must not be removed until those records are audited.
