@@ -4,6 +4,7 @@
 window.MEDPATH_LIBRARY_CONFIG = {
   supabaseUrl: "https://jzhxnhncluxijbipecdn.supabase.co",
   supabasePublishableKey: "sb_publishable_W0MExCCJkGUVNfhXA8Mm4g_nTdR6Rne",
-  // Keep false until B2 secrets, CORS and the Edge Function are configured and tested.
+  // Backblaze is intentionally disabled. Supabase Storage is active for new uploads.
+  // Retain legacy B2 handlers only for records that already use storage_provider = "b2".
   enableB2Storage: false
 };
