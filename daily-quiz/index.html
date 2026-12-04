@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDPATH Daily Quiz — Admin Module</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#183047;background:#f3f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:900px;margin:28px auto;padding:16px}.head,.panel{background:#fff;border:1px solid #dbe5ef;border-radius:14px;padding:20px;margin-bottom:16px}.head{background:#123653;color:#fff}.muted{color:#60758a}.head .muted{color:#d5e4ef}.tag{display:inline-block;background:#e8f2fa;color:#174466;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}.head .tag{background:#d9ecfa}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1}button,select,input{font:inherit;padding:11px;border:1px solid #bdcbd8;border-radius:8px;background:white}button{cursor:pointer;background:#145b87;color:white;border:0;font-weight:bold}button.secondary{background:#e8f0f6;color:#183047}button:disabled{opacity:.5;cursor:not-allowed}.question{font-size:20px;line-height:1.5;font-weight:700;margin:16px 0}.option{padding:12px;border:1px solid #dce5ed;border-radius:8px;margin:8px 0}.answer{background:#edf8f1;border:1px solid #b9dfc7;padding:14px;border-radius:8px;margin-top:14px}.hidden{display:none}.status{font-weight:bold}.foot{font-size:13px;line-height:1.5;color:#60758a}
+</style>
+</head>
+<body><main class="wrap">
+<section class="head"><span class="tag">SEPARATE ADMIN MODULE</span><h1>MEDPATH Daily Quiz</h1><p class="muted">One reviewed MCQ daily · WhatsApp Channel Quiz · 8:00 AM quiz · 6:00 PM explanation (IST)</p></section>
+<section class="panel"><div class="row"><div><label for="quizDate"><b>Quiz date</b></label><br><input id="quizDate" type="date"></div><div><label for="subject"><b>Subject in 19-day rotation</b></label><br><select id="subject"></select></div></div><p class="muted" id="bankStatus">Loading MEDPATH question bank…</p><div class="row"><button id="pick">Prepare daily question</button><button id="next" class="secondary">Choose another question</button></div></section>
+<section class="panel" id="preview"><span class="tag">ADMIN REVIEW REQUIRED</span><h2 id="subjectTitle">Today's question</h2><div class="question" id="questionText">Select Prepare daily question.</div><div id="options"></div><div class="row"><button id="approve">Approve this question</button><button id="copyQuiz" class="secondary">Copy quiz text</button></div><p class="status" id="reviewStatus">Not yet approved</p><div id="explanationArea" class="hidden"><div class="answer"><b id="correctAnswer"></b><p id="explanation"></p><small id="references"></small></div><button id="copyExplanation" class="secondary">Copy answer & explanation</button></div></section>
+<section class="panel"><h3>Publishing checklist</h3><ol><li>Review the medical accuracy, options and answer.</li><li>Approve the question in this module.</li><li>At 8:00 AM, create a WhatsApp Channel Quiz manually using the prepared question and options.</li><li>At 6:00 PM, publish the answer and explanation using the prepared text.</li></ol><p class="foot">This first standalone version reads the existing published subject question files without editing them. Approval and publication history are stored in this browser only; export/central shared storage and automated scheduling are not enabled. WhatsApp Channel Quiz publishing remains manual because the official WhatsApp Business API does not provide a supported Channel Quiz publishing endpoint.</p></section>
+</main>
+<script>
+(function(){
+"use strict";
+const rotation=[
+["Anatomy","anatomy"],["Physiology","physiology"],["Biochemistry","biochemistry"],["Pathology","pathology"],["Pharmacology","pharmacology"],["Microbiology","microbiology"],["Forensic Medicine","forensic-medicine"],["Community Medicine","community-medicine"],["General Medicine","general-medicine"],["Dermatology","dermatology"],["Psychiatry","psychiatry"],["Radiology","radiology"],["Anaesthesiology","anaesthesiology"],["General Surgery","general-surgery"],["Orthopaedics","orthopaedics"],["ENT","ent"],["Ophthalmology","ophthalmology"],["Obstetrics & Gynaecology","obstetrics-gynaecology"],["Paediatrics","paediatrics"]
+];
+const $=id=>document.getElementById(id), key="medpathDailyQuiz.v1";
+let bank=[],current=null,approved=false;
+const today=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("quizDate").value=iso(today);
+rotation.forEach(([name])=>{const o=document.createElement("option");o.value=name;o.textContent=name;$("subject").appendChild(o)});
+const scriptNames=rotation.map(x=>x[1]);
+function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("Could not load "+src));document.head.appendChild(s)})}
+(async()=>{
+ try{
+  for(const slug of scriptNames) await loadScript("../questions/"+slug+".js");
+  await loadScript("../question-loader.js");
+  bank=window.QUESTION_BANK||[];
+  $("bankStatus").textContent=bank.length+" existing questions loaded from "+scriptNames.length+" subject files.";
+  chooseSubject();
+ }catch(e){$("bankStatus").textContent="Question bank could not be loaded. Open this module from the deployed MEDPATH site or run it through a local web server. "+e.message}
+})();
+function rotationIndex(date){const start=new Date("2026-12-04T00:00:00");const d=new Date(date+"T00:00:00");return ((Math.floor((d-start)/86400000)%19)+19)%19}
+function chooseSubject(){const i=rotationIndex($("quizDate").value||iso(today));$("subject").value=rotation[i][0]}
+$("quizDate").addEventListener("change",chooseSubject);
+function readHistory(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch(e){return {}}}
+function saveHistory(h){localStorage.setItem(key,JSON.stringify(h))}
+function pickQuestion(){
+ const subject=$("subject").value;
+ const h=readHistory(),used=new Set(h.usedIds||[]);
+ const candidates=bank.filter(q=>String(q.subject||"").toLowerCase()===subject.toLowerCase()&&q.type==="mcq"&&Array.isArray(q.options)&&q.options.length===4&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<4&&q.text);
+ const fresh=candidates.filter(q=>!used.has(String(q.id)));
+ const pool=fresh.length?fresh:candidates;
+ if(!pool.length){alert("No eligible four-option MCQs found for "+subject+".");return}
+ const date=$("quizDate").value||iso(today);
+ const seed=Array.from(date+subject).reduce((a,c)=>a+c.charCodeAt(0),0);
+ current=pool[seed%pool.length];approved=false;render();
+}
+function render(){
+ $("subjectTitle").textContent=$("subject").value+" · "+$("quizDate").value;
+ $("questionText").textContent=current.text;
+ $("options").innerHTML="";
+ current.options.forEach((o,i)=>{const d=document.createElement("div");d.className="option";d.textContent=String.fromCharCode(65+i)+". "+o;$("options").appendChild(d)});
+ $("reviewStatus").textContent="Not yet approved";$("explanationArea").classList.add("hidden");$("approve").disabled=false;
+}
+$("pick").onclick=pickQuestion;$("next").onclick=pickQuestion;
+$("approve").onclick=()=>{
+ if(!current)return;
+ const h=readHistory();h.usedIds=h.usedIds||[];if(!h.usedIds.includes(String(current.id)))h.usedIds.push(String(current.id));
+ h.approvals=h.approvals||{};h.approvals[$("quizDate").value]={id:current.id,subject:current.subject,approvedAt:new Date().toISOString()};
+ saveHistory(h);approved=true;$("reviewStatus").textContent="Approved · "+current.id;$("approve").disabled=true;
+ $("correctAnswer").textContent="Correct answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex];
+ $("explanation").textContent=current.explanation||"No explanation is available in the question record.";
+ $("references").textContent=current.references?"References: "+current.references:"";
+ $("explanationArea").classList.remove("hidden");
+};
+$("copyQuiz").onclick=async()=>{
+ if(!current)return alert("Prepare a question first.");
+ if(!approved)return alert("Admin approval is required before copying the quiz.");
+ const text=current.text+"\n\n"+current.options.map((o,i)=>String.fromCharCode(65+i)+". "+o).join("\n");
+ try{await navigator.clipboard.writeText(text);alert("Quiz text copied. Create the native WhatsApp Channel Quiz manually.")}catch(e){alert(text)}
+};
+$("copyExplanation").onclick=async()=>{
+ if(!current||!approved)return;
+ const text="MEDPATH Daily Quiz — Answer & Explanation\nCorrect answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex]+"\n\n"+(current.explanation||"");
+ try{await navigator.clipboard.writeText(text);alert("Answer and explanation copied.")}catch(e){alert(text)}
+};
+})();
+</script></body></html>
