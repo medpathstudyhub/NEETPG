@@ -1,0 +1,71 @@
+name: Publish MEDPATH subject question bank
+
+on:
+  workflow_dispatch:
+    inputs:
+      subject:
+        description: Subject slug whose publish queue should be processed
+        required: true
+        type: choice
+        options:
+          - anatomy
+          - physiology
+          - biochemistry
+          - microbiology
+          - pathology
+          - pharmacology
+          - forensic-medicine
+          - community-medicine
+          - ophthalmology
+          - ent
+          - general-medicine
+          - general-surgery
+          - obstetrics-gynaecology
+          - paediatrics
+          - anaesthesiology
+          - dermatology
+          - psychiatry
+          - orthopaedics
+          - radiology
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: medpath-question-publish-${{ inputs.subject }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-pull-request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate and append questions
+        env:
+          SUBJECT_SLUG: ${{ inputs.subject }}
+        run: node scripts/publish-question-bank.mjs
+      - name: Create review pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/publish-${{ inputs.subject }}-${{ github.run_id }}
+          delete-branch: true
+          title: "Publish ${{ inputs.subject }} question bank updates"
+          commit-message: "Publish ${{ inputs.subject }} question bank updates"
+          body: |
+            Automated MEDPATH subject question-bank publishing.
+
+            - Validates the uploaded publish queue.
+            - Preserves all existing question records.
+            - Appends only new questions (duplicate IDs/text are skipped).
+            - Removes the processed queue file from this PR.
+            - Requires review before merging to main.
