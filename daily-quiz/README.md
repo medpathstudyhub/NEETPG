@@ -22,3 +22,12 @@ Open `index.html` from the deployed site at `/daily-quiz/`, or serve the reposit
 
 ## Protected boundary
 No existing live-site HTML, CSS, JavaScript, question files, PWA files, service worker, or navigation is changed by this module.
+
+## WhatsApp distribution — Option B
+
+The initial daily NEET PG-style quiz is intended for these three channels:
+- MEDPATH STUDY HUB: https://whatsapp.com/channel/0029VbDwRk62UPB8pqPKOU2
+- NEET PG Study Hub: https://whatsapp.com/channel/0029Vb96FuM42DciWZPUGV35
+- INI-CET PG Study Hub: https://whatsapp.com/channel/0029Vb9jfRvD38CXt4Bo3k36
+
+The five MBBS year-wise/internship channels are reserved for separate syllabus-appropriate quiz streams and are excluded from this initial distribution. WhatsApp publishing remains manual after admin review; adding channel links does not connect the module to WhatsApp or grant channel-management access.
