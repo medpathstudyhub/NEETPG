@@ -69,7 +69,7 @@ function render(){
  current.options.forEach((o,i)=>{const d=document.createElement("div");d.className="option";d.textContent=String.fromCharCode(65+i)+". "+o;$("options").appendChild(d)});
  $("reviewStatus").textContent="Not yet approved";$("explanationArea").classList.add("hidden");$("approve").disabled=false;
 }
-$("pick").onclick=pickQuestion;$("next").onclick=pickQuestion;
+$("pick").onclick=()=>pickQuestion(false);$("next").onclick=()=>pickQuestion(true);
 $("approve").onclick=()=>{
  if(!current)return;
  const h=readHistory();h.usedIds=h.usedIds||[];if(!h.usedIds.includes(String(current.id)))h.usedIds.push(String(current.id));
