@@ -32,8 +32,8 @@ This folder is an independent MEDPATH module. It is developed on `feature/daily-
 The permanent register must be held in authenticated central storage, not just browser localStorage or a static JSON file in GitHub. It must preserve the question snapshot and publication details, prevent reuse of a question ID after confirmed publication, and independently track morning quiz and evening explanation for each of the three channels. Records must not be routinely deleted; corrections are retained in an append-only audit trail. See the [history record schema](data/schemas/publication-record.schema.json) and [design document](docs/architecture-and-history.md).
 
 ## Current prototype limitations
-- Current approvals, used-question IDs and channel tracker are browser localStorage only. This is temporary, device-specific test state, not the permanent shared register.
-- The prototype currently marks a question as used at approval time. The production implementation must change this: only a confirmed morning publication should place the question in the permanent no-repeat set.
+- Current approval snapshots, publication register, audit entries and channel tracker are stored in browser localStorage only. This is temporary, device-specific test state, not a permanent shared register; it can be lost if browser data is cleared and does not synchronize across devices.
+- The prototype now follows publication-based no-repeat behavior locally: approval creates a snapshot, while at least one confirmed morning publication adds the ID to the local no-repeat set. Production must enforce this rule server-side.
 - There is no shared database/API, production admin authentication, server scheduler, or cross-device synchronization yet.
 - The official WhatsApp Business API does not provide a supported endpoint for publishing native Channel Quiz posts. Do not request WhatsApp password, OTP or login QR; do not use unofficial automation.
 
