@@ -1,33 +1,51 @@
 # MEDPATH Daily Quiz — standalone module
 
-This folder is intentionally isolated from the live student website. The module is developed on the `feature/daily-quiz-standalone` branch and is not linked from the main navigation.
+This folder is an independent MEDPATH module. It is developed on `feature/daily-quiz-standalone` and is not linked from the live student website.
 
-## Current prototype
-- Reads the existing 19 subject question files and shared question loader without modifying them.
+## Module boundary
+- Reads the existing 19 subject question files and shared `../question-loader.js` as read-only inputs.
+- Never modifies the Main Website, Digital Library, question files, PWA, exam flows, service worker, or main navigation.
+- The agreed final folder layout and permanent history design are documented in [docs/architecture-and-history.md](docs/architecture-and-history.md).
+
+## Agreed folder structure
+- `index.html` — current Daily Quiz admin entry / Publishing Desk prototype.
+- `assets/css/`, `assets/js/`, `assets/images/` — isolated module assets and future refactored code.
+- `data/subject-rotation.json` — approved 19-subject sequence.
+- `data/channels.json` — approved initial WhatsApp destinations.
+- `data/schemas/` — permanent publication-record schema.
+- `history/README.md` — permanent storage contract; live records are not committed to GitHub.
+- `docs/` — architecture and implementation notes.
+
+## Current prototype behavior
 - Rotates through the agreed 19-subject sequence, beginning with Anatomy on 4 December 2026.
-- Selects four-option MCQs with a valid `correctIndex`.
+- Reads existing question bank files without editing them.
+- Selects eligible four-option MCQs with a valid integer `correctIndex`.
 - Requires admin approval before quiz text can be copied.
 - Provides answer and explanation text after approval.
-- Quiz time target: 08:00 IST; explanation target: 18:00 IST.
+- Target schedule: 08:00 IST quiz; 18:00 IST answer/explanation.
 - WhatsApp Channel Quiz creation and publishing remain manual.
 
-## Important prototype limitations
-- This is a browser-side preparation/review prototype, not a server scheduler.
-- Approval and used-question history are stored in the current browser's local storage only. They are not shared across admins/devices and can be lost if browser data is cleared.
-- The official WhatsApp Business API does not provide a supported endpoint for publishing native Channel Quiz posts.
-- Do not treat this prototype as production-ready until shared history/storage, admin authentication, robust question validation, schedule/time-zone handling, and cross-device testing are implemented.
+## Permanent history — core requirement
+The permanent register must be held in authenticated central storage, not just browser localStorage or a static JSON file in GitHub. It must preserve the question snapshot and publication details, prevent reuse of a question ID after confirmed publication, and independently track morning quiz and evening explanation for each of the three channels. Records must not be routinely deleted; corrections are retained in an append-only audit trail. See the [history record schema](data/schemas/publication-record.schema.json) and [design document](docs/architecture-and-history.md).
+
+## Current prototype limitations
+- Current approvals, used-question IDs and channel tracker are browser localStorage only. This is temporary, device-specific test state, not the permanent shared register.
+- The prototype currently marks a question as used at approval time. The production implementation must change this: only a confirmed morning publication should place the question in the permanent no-repeat set.
+- There is no shared database/API, production admin authentication, server scheduler, or cross-device synchronization yet.
+- The official WhatsApp Business API does not provide a supported endpoint for publishing native Channel Quiz posts. Do not request WhatsApp password, OTP or login QR; do not use unofficial automation.
 
 ## Run
-Open `index.html` from the deployed site at `/daily-quiz/`, or serve the repository root with a local web server and open `/daily-quiz/`. It loads the existing `../questions/*.js` files and `../question-loader.js` read-only.
-
-## Protected boundary
-No existing live-site HTML, CSS, JavaScript, question files, PWA files, service worker, or navigation is changed by this module.
+Open `index.html` from a suitable web server. It loads the existing subject files from the MEDPATH project root and `question-loader.js`.
 
 ## WhatsApp distribution — Option B
+The initial daily NEET PG-style quiz is intended for these three channels only:
+1. MEDPATH STUDY HUB — https://whatsapp.com/channel/0029VbDwRk62UPB8pqPKOU2
+2. NEET PG Study Hub — https://whatsapp.com/channel/0029Vb96FuM42DciWZPUGV35
+3. INI-CET PG Study Hub — https://whatsapp.com/channel/0029Vb9jfRvD38CXt4Bo3k36
 
-The initial daily NEET PG-style quiz is intended for these three channels:
-- MEDPATH STUDY HUB: https://whatsapp.com/channel/0029VbDwRk62UPB8pqPKOU2
-- NEET PG Study Hub: https://whatsapp.com/channel/0029Vb96FuM42DciWZPUGV35
-- INI-CET PG Study Hub: https://whatsapp.com/channel/0029Vb9jfRvD38CXt4Bo3k36
+The five MBBS year-wise/internship channels are reserved for separate syllabus-appropriate quiz streams and are excluded from this initial distribution.
 
-The five MBBS year-wise/internship channels are reserved for separate syllabus-appropriate quiz streams and are excluded from this initial distribution. WhatsApp publishing remains manual after admin review; adding channel links does not connect the module to WhatsApp or grant channel-management access.
+## Release protection
+- Continue development and integration on `feature/daily-quiz-standalone`.
+- Test with the real question files from the main branch through read-only loading.
+- Do not merge into `main`, add a live navigation link, or change GitHub Pages deployment settings until a separately reviewed live-release approval is given.
