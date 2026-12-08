@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medpathstudyhub.github.io/NEETPG/daily-quiz/data/schemas/publication-record.schema.json",
+  "title": "MEDPATH Daily Quiz Publication Record",
+  "description": "One immutable question snapshot with independently tracked morning quiz and evening explanation publication status for each approved WhatsApp destination.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "publication_id",
+    "quiz_date",
+    "question_id",
+    "subject",
+    "topic",
+    "question_text",
+    "options",
+    "correct_option_index",
+    "explanation",
+    "approval_status",
+    "channels",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "publication_id": { "type": "string", "format": "uuid" },
+    "quiz_date": { "type": "string", "format": "date" },
+    "question_id": { "type": "string", "minLength": 1 },
+    "subject": { "type": "string", "minLength": 1 },
+    "topic": { "type": "string" },
+    "question_text": { "type": "string", "minLength": 1 },
+    "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "correct_option_index": { "type": "integer", "minimum": 0, "maximum": 3 },
+    "explanation": { "type": "string" },
+    "references": { "type": "string" },
+    "approval_status": {
+      "type": "string",
+      "enum": ["draft", "approved", "rejected"]
+    },
+    "approved_by": { "type": ["string", "null"] },
+    "approved_at": { "type": ["string", "null"], "format": "date-time" },
+    "rejection_reason": { "type": ["string", "null"] },
+    "channels": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel_id",
+          "morning_quiz_status",
+          "evening_explanation_status"
+        ],
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "enum": [
+              "medpath-study-hub",
+              "neet-pg-study-hub",
+              "ini-cet-pg-study-hub"
+            ]
+          },
+          "morning_quiz_status": {
+            "type": "string",
+            "enum": ["not_published", "pending", "published", "failed", "not_applicable"]
+          },
+          "morning_published_at": { "type": ["string", "null"], "format": "date-time" },
+          "evening_explanation_status": {
+            "type": "string",
+            "enum": ["not_published", "pending", "published", "failed", "not_applicable"]
+          },
+          "evening_published_at": { "type": ["string", "null"], "format": "date-time" },
+          "confirmed_by": { "type": ["string", "null"] },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}
