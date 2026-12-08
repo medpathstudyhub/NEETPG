@@ -21,7 +21,10 @@ This folder is an independent MEDPATH module. It is developed on `feature/daily-
 - Reads existing question bank files without editing them.
 - Selects eligible four-option MCQs with a valid integer `correctIndex`.
 - Requires admin approval before quiz text can be copied.
-- Provides answer and explanation text after approval.
+- Shows question images from the source `image` field and explanation images from `explanationImage`; multiple paths separated by `|` are supported. Image previews and open/download links are shown in the review and publishing workflow.
+- Provides separate copy controls for the question, each option, correct answer, and explanation; question and explanation images have separate open/download controls.
+- Includes an Admin Publication Register with question/date/status search, snapshot detail view, image references, per-channel morning/evening status, audit entries, and Excel-compatible CSV export.
+- A question ID is excluded from future selection only after at least one channel's morning publication is confirmed; approval alone does not mark it as used.
 - Target schedule: 08:00 IST quiz; 18:00 IST answer/explanation.
 - WhatsApp Channel Quiz creation and publishing remain manual.
 
