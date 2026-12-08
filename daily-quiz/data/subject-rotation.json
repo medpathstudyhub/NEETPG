@@ -1,0 +1,102 @@
+{
+  "startDate": "2026-12-04",
+  "timezone": "Asia/Kolkata",
+  "cycleLengthDays": 19,
+  "subjects": [
+    {
+      "day": 1,
+      "name": "Anatomy",
+      "slug": "anatomy"
+    },
+    {
+      "day": 2,
+      "name": "Physiology",
+      "slug": "physiology"
+    },
+    {
+      "day": 3,
+      "name": "Biochemistry",
+      "slug": "biochemistry"
+    },
+    {
+      "day": 4,
+      "name": "Pathology",
+      "slug": "pathology"
+    },
+    {
+      "day": 5,
+      "name": "Pharmacology",
+      "slug": "pharmacology"
+    },
+    {
+      "day": 6,
+      "name": "Microbiology",
+      "slug": "microbiology"
+    },
+    {
+      "day": 7,
+      "name": "Forensic Medicine",
+      "slug": "forensic-medicine"
+    },
+    {
+      "day": 8,
+      "name": "Community Medicine",
+      "slug": "community-medicine"
+    },
+    {
+      "day": 9,
+      "name": "General Medicine",
+      "slug": "general-medicine"
+    },
+    {
+      "day": 10,
+      "name": "Dermatology",
+      "slug": "dermatology"
+    },
+    {
+      "day": 11,
+      "name": "Psychiatry",
+      "slug": "psychiatry"
+    },
+    {
+      "day": 12,
+      "name": "Radiology",
+      "slug": "radiology"
+    },
+    {
+      "day": 13,
+      "name": "Anaesthesiology",
+      "slug": "anaesthesiology"
+    },
+    {
+      "day": 14,
+      "name": "General Surgery",
+      "slug": "general-surgery"
+    },
+    {
+      "day": 15,
+      "name": "Orthopaedics",
+      "slug": "orthopaedics"
+    },
+    {
+      "day": 16,
+      "name": "ENT",
+      "slug": "ent"
+    },
+    {
+      "day": 17,
+      "name": "Ophthalmology",
+      "slug": "ophthalmology"
+    },
+    {
+      "day": 18,
+      "name": "Obstetrics & Gynaecology",
+      "slug": "obstetrics-gynaecology"
+    },
+    {
+      "day": 19,
+      "name": "Paediatrics",
+      "slug": "paediatrics"
+    }
+  ]
+}
