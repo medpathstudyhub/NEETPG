@@ -109,8 +109,8 @@ function getPublishState(){try{return JSON.parse(localStorage.getItem(publishKey
 function setPublishState(state){localStorage.setItem(publishKey(),JSON.stringify(state))}
 async function copyText(value,label){try{await navigator.clipboard.writeText(value);alert(label+" copied. Paste it into WhatsApp manually.")}catch(e){window.prompt("Copy "+label+":",value)}}
 function quizQuestionText(){return current?current.text:""}
-function quizOptionsText(){return current?current.options.map((o,i)=>String.fromCharCode(65+i)+". "+o).join("\\n"):""}
-function eveningText(){return "MEDPATH Daily Quiz — Answer & Explanation\\nCorrect answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex]+"\\n\\n"+(current.explanation||"")+(current.references?"\\n\\nReferences: "+current.references:"")}
+function quizOptionsText(){return current?current.options.map((o,i)=>String.fromCharCode(65+i)+". "+o).join("\n"):""}
+function eveningText(){return "MEDPATH Daily Quiz — Answer & Explanation\nCorrect answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex]+"\n\n"+(current.explanation||"")+(current.references?"\n\nReferences: "+current.references:"")}
 function renderPublishingDesk(){
  if(!current||!approved)return;
  renderImageActions(current.image,"questionImageCopies","Question image");renderImageActions(current.explanationImage,"explanationImageCopies","Explanation image");
