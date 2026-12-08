@@ -52,3 +52,12 @@ The five MBBS year-wise/internship channels are reserved for separate syllabus-a
 - Continue development and integration on `feature/daily-quiz-standalone`.
 - Test with the real question files from the main branch through read-only loading.
 - Do not merge into `main`, add a live navigation link, or change GitHub Pages deployment settings until a separately reviewed live-release approval is given.
+
+
+## Central database implementation scaffold
+- Added `backend/supabase-setup.sql`: PostgreSQL tables, admin allow-list, row-level security, append-only audit table, per-channel statuses, and a server-side publication confirmation RPC with a unique no-repeat guard.
+- Added `assets/js/history-store.supabase.js`: Supabase JS v2 adapter for admin sign-in, history retrieval, approved snapshot storage, per-channel status updates, and published-question checks.
+- Added `assets/js/supabase-config.example.js` and `.gitignore` for the local project configuration.
+- Setup instructions: [Central storage setup](docs/central-storage-setup.md).
+
+**Not yet live-connected:** the Supabase project, admin account and project URL/public key must be supplied/configured by the owner. Until then, the current HTML continues to use browser-local prototype storage. Do not treat the register as permanent or shared until the frontend is connected and verified against the live database.
