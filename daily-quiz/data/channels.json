@@ -1,0 +1,28 @@
+{
+  "distribution": "Option B",
+  "publishingMode": "manual",
+  "channels": [
+    {
+      "id": "medpath-study-hub",
+      "name": "MEDPATH STUDY HUB",
+      "url": "https://whatsapp.com/channel/0029VbDwRk62UPB8pqPKOU2"
+    },
+    {
+      "id": "neet-pg-study-hub",
+      "name": "NEET PG Study Hub",
+      "url": "https://whatsapp.com/channel/0029Vb96FuM42DciWZPUGV35"
+    },
+    {
+      "id": "ini-cet-pg-study-hub",
+      "name": "INI-CET PG Study Hub",
+      "url": "https://whatsapp.com/channel/0029Vb9jfRvD38CXt4Bo3k36"
+    }
+  ],
+  "reservedForFutureStreams": [
+    "MBBS 1st Year Study hub",
+    "MBBS 2nd Year Study hub",
+    "MBBS 3rd Year Study hub",
+    "MBBS Final Year Study hub",
+    "MBBS Internship Study hub"
+  ]
+}
