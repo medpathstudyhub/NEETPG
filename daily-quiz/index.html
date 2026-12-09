@@ -5,10 +5,27 @@
 <title>MEDPATH Daily Quiz — Admin Module</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#183047;background:#f3f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:900px;margin:28px auto;padding:16px}.head,.panel{background:#fff;border:1px solid #dbe5ef;border-radius:14px;padding:20px;margin-bottom:16px}.head{background:#123653;color:#fff}.muted{color:#60758a}.head .muted{color:#d5e4ef}.tag{display:inline-block;background:#e8f2fa;color:#174466;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}.head .tag{background:#d9ecfa}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1}button,select,input{font:inherit;padding:11px;border:1px solid #bdcbd8;border-radius:8px;background:white}button{cursor:pointer;background:#145b87;color:white;border:0;font-weight:bold}button.secondary{background:#e8f0f6;color:#183047}button:disabled{opacity:.5;cursor:not-allowed}.question{font-size:20px;line-height:1.5;font-weight:700;margin:16px 0}.option{padding:12px;border:1px solid #dce5ed;border-radius:8px;margin:8px 0}.answer{background:#edf8f1;border:1px solid #b9dfc7;padding:14px;border-radius:8px;margin-top:14px}.hidden{display:none}.status{font-weight:bold}.foot{font-size:13px;line-height:1.5;color:#60758a}details>summary{cursor:pointer;list-style: disclosure-closed;padding:2px 0}details[open]>summary{list-style:disclosure-open;margin-bottom:12px}details>summary:focus-visible{outline:2px solid #145b87;outline-offset:4px;border-radius:3px}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tools button{flex:1;min-width:120px}.channel-row{display:grid;grid-template-columns:minmax(150px,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e2eaf1}.channel-row:last-child{border-bottom:0}.channel-row a{font-weight:bold}.track{display:flex;gap:6px;align-items:center;font-size:13px;color:#345}.track input{width:18px;height:18px}.publish-note{font-size:13px;color:#60758a;line-height:1.5}@media(max-width:650px){.channel-row{grid-template-columns:1fr 1fr}.channel-row>a{grid-column:1/-1}.channel-row .track{font-size:12px}}
+.cloud-gate{position:fixed;inset:0;z-index:10000;background:rgba(9,28,44,.88);display:flex;align-items:center;justify-content:center;padding:18px}.cloud-card{width:min(440px,100%);background:#fff;border-radius:16px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.3)}.cloud-card h2{margin-top:0}.cloud-card input{width:100%;margin:7px 0 14px}.cloud-card button{width:100%}.cloud-status{font-size:13px;line-height:1.5;color:#d9edf9;margin:8px 0 0}.cloud-gate.hidden{display:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/supabase-history.js"></script>
 </head>
-<body><main class="wrap">
-<section class="head"><span class="tag">SEPARATE ADMIN MODULE</span><h1>MEDPATH Daily Quiz</h1><p class="muted">One reviewed MCQ daily · WhatsApp Channel Quiz · 8:00 AM quiz · 6:00 PM explanation (IST)</p></section>
+<body>
+<div id="cloudGate" class="cloud-gate">
+  <form id="cloudLogin" class="cloud-card">
+    <h2>MEDPATH Daily Quiz Admin</h2>
+    <p class="muted">Sign in with the administrator account created in Supabase. Only authorised admins can access the central Publication Register.</p>
+    <label for="cloudEmail"><b>Admin email</b></label>
+    <input id="cloudEmail" type="email" autocomplete="username" required>
+    <label for="cloudPassword"><b>Password</b></label>
+    <input id="cloudPassword" type="password" autocomplete="current-password" required>
+    <button id="cloudLoginButton" type="submit">Sign in securely</button>
+    <p id="cloudLoginMessage" class="foot" role="status"></p>
+  </form>
+</div>
+<main class="wrap">
+<section class="head"><span class="tag">SEPARATE ADMIN MODULE</span><h1>MEDPATH Daily Quiz</h1><p class="muted">One reviewed MCQ daily · WhatsApp Channel Quiz · 8:00 AM quiz · 6:00 PM explanation (IST)</p><p id="cloudStatus" class="cloud-status">Central Publication Register: checking secure connection…</p></section>
 <nav class="panel row"><a href="#questionSelection">Question Selection</a><a href="#preview">Preview</a><a href="#publishingDesk">Publishing Desk</a><a href="#publicationRegister">Publication Register</a></nav>
 <section class="panel"><h2>Approved WhatsApp destinations · Option B</h2><p class="muted">Daily NEET PG-style quiz distribution is intended for these three channels only. Publishing remains a manual admin action after review.</p><ul><li><a href="https://whatsapp.com/channel/0029VbDwRk62UPB8pqPKOU2" target="_blank" rel="noopener">MEDPATH STUDY HUB</a></li><li><a href="https://whatsapp.com/channel/0029Vb96FuM42DciWZPUGV35" target="_blank" rel="noopener">NEET PG Study Hub</a></li><li><a href="https://whatsapp.com/channel/0029Vb9jfRvD38CXt4Bo3k36" target="_blank" rel="noopener">INI-CET PG Study Hub</a></li></ul><p class="foot">MBBS 1st Year, 2nd Year, 3rd Year, Final Year and Internship channels are reserved for separate year-wise quiz streams and are not included in this initial daily NEET PG distribution.</p></section>
 <section class="panel" id="questionSelection"><div class="row"><div><label for="quizDate"><b>Quiz date</b></label><br><input id="quizDate" type="date"></div><div><label for="subject"><b>Subject in 19-day rotation</b></label><br><select id="subject"></select></div></div><p class="muted" id="bankStatus">Loading MEDPATH question bank…</p><div class="row"><button id="pick">Prepare daily question</button><button id="next" class="secondary">Choose another question</button></div></section>
@@ -49,15 +66,15 @@ function loadScript(src){return new Promise((resolve,reject)=>{const s=document.
 function rotationIndex(date){const start=new Date("2026-12-04T00:00:00");const d=new Date(date+"T00:00:00");return ((Math.floor((d-start)/86400000)%19)+19)%19}
 function chooseSubject(){const i=rotationIndex($("quizDate").value||iso(today));$("subject").value=rotation[i][0]}
 $("quizDate").addEventListener("change",chooseSubject);
-function readHistory(){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch(e){return {}}}
-function saveHistory(h){localStorage.setItem(key,JSON.stringify(h))}
+function readHistory(){if(window.__MEDPATH_DAILY_QUIZ_HISTORY)return window.__MEDPATH_DAILY_QUIZ_HISTORY;try{return JSON.parse(localStorage.getItem(key)||"{\"records\":[],\"audit\":[]}")}catch(e){return {records:[],audit:[]}}}
+async function saveHistory(h){window.__MEDPATH_DAILY_QUIZ_HISTORY=h;localStorage.setItem(key,JSON.stringify(h));if(!window.MEDPATHDailyQuizStore||!window.MEDPATHDailyQuizStore.configured)throw new Error("Supabase central storage is not configured.");await window.MEDPATHDailyQuizStore.syncHistory(h);$("cloudStatus").textContent="Central Publication Register: synced successfully.";}
 function pickQuestion(forceDifferent){
  const subject=$("subject").value;
- const h=readHistory(),publishedIds=(h.records||[]).filter(r=>r.channels&&r.channels.some(ch=>ch.morning_quiz_status==="published")).map(r=>r.question_id),used=new Set(publishedIds);
+ const h=readHistory(),publishedIds=(h.records||[]).filter(r=>r.published_at||(r.channels&&r.channels.some(ch=>ch.morning_quiz_status==="published"))).map(r=>r.question_id),used=new Set(publishedIds);
  const candidates=bank.filter(q=>String(q.subject||"").toLowerCase()===subject.toLowerCase()&&q.type==="mcq"&&Array.isArray(q.options)&&q.options.length===4&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<4&&q.text);
  const fresh=candidates.filter(q=>!used.has(String(q.id)));
- let pool=fresh.length?fresh:candidates;
- if(!pool.length){alert("No eligible four-option MCQs found for "+subject+".");return}
+ let pool=fresh;
+ if(!pool.length){alert(candidates.length?"All eligible questions in "+subject+" have already been published. No question will be repeated.":"No eligible four-option MCQs found for "+subject+".");return}
  const date=$("quizDate").value||iso(today);
  const seed=Array.from(date+subject).reduce((a,c)=>a+c.charCodeAt(0),0);
  let selected=pool[seed%pool.length];
@@ -82,9 +99,9 @@ function render(){
  $("reviewStatus").textContent="Not yet approved";$("explanationArea").classList.add("hidden");$("approve").disabled=false;
 }
 $("pick").onclick=()=>pickQuestion(false);$("next").onclick=()=>pickQuestion(true);
-$("approve").onclick=()=>{
+$("approve").onclick=async()=>{
  if(!current)return;
- const h=readHistory();h.records=h.records||[];h.audit=h.audit||[];const date=$("quizDate").value;let record=h.records.find(r=>r.quiz_date===date&&r.question_id===String(current.id));if(!record){record={publication_id:date+"-"+String(current.id),quiz_date:date,question_id:String(current.id),subject:current.subject,topic:current.topic||"",question_text:current.text,options:[...current.options],correct_option_index:current.correctIndex,explanation:current.explanation||"",references:current.references||"",question_images:imagePaths(current.image),explanation_images:imagePaths(current.explanationImage),approval_status:"approved",approved_at:new Date().toISOString(),channels:channels.map(ch=>({channel_id:ch.id,morning_quiz_status:"not_published",evening_explanation_status:"not_published"})),created_at:new Date().toISOString(),audit:[]};h.records.push(record)}else{record.approval_status="approved";record.approved_at=new Date().toISOString()}addAudit(record,"approved","Question approved");h.audit.push({at:new Date().toISOString(),question_id:record.question_id,event:"approved"});saveHistory(h);approved=true;renderRegister();$("reviewStatus").textContent="Approved · "+current.id;$("approve").disabled=true;
+ const h=readHistory();h.records=h.records||[];h.audit=h.audit||[];const date=$("quizDate").value;let record=h.records.find(r=>r.quiz_date===date&&r.question_id===String(current.id));if(!record){record={publication_id:date+"-"+String(current.id),quiz_date:date,question_id:String(current.id),subject:current.subject,topic:current.topic||"",question_text:current.text,options:[...current.options],correct_option_index:current.correctIndex,explanation:current.explanation||"",references:current.references||"",question_images:imagePaths(current.image),explanation_images:imagePaths(current.explanationImage),approval_status:"approved",approved_at:new Date().toISOString(),channels:channels.map(ch=>({channel_id:ch.id,morning_quiz_status:"not_published",evening_explanation_status:"not_published"})),created_at:new Date().toISOString(),audit:[]};h.records.push(record)}else{record.approval_status="approved";record.approved_at=new Date().toISOString()}addAudit(record,"approved","Question approved");h.audit.push({at:new Date().toISOString(),question_id:record.question_id,event:"approved"});try{await saveHistory(h)}catch(err){$("cloudStatus").textContent="Could not save approval to central database: "+err.message;alert("Approval was not confirmed in the central database. Please resolve the error before publishing.");return}approved=true;renderRegister();$("reviewStatus").textContent="Approved · "+current.id;$("approve").disabled=true;
  $("correctAnswer").textContent="Correct answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex];
  $("explanation").textContent=current.explanation||"No explanation is available in the question record.";
  $("references").textContent=current.references?"References: "+current.references:"";
@@ -125,7 +142,7 @@ function renderPublishingDesk(){
   [["quiz","Quiz published"],["explanation","Explanation published"]].forEach(([kind,label])=>{
    const wrap=document.createElement("label");wrap.className="track";
    const input=document.createElement("input");input.type="checkbox";input.checked=!!(state[i]&&state[i][kind]);
-   input.addEventListener("change",()=>{const latest=getPublishState();latest[i]=latest[i]||{};latest[i][kind]=input.checked;setPublishState(latest);const h=readHistory(),r=(h.records||[]).find(x=>x.quiz_date===$("quizDate").value&&x.question_id===String(current.id));if(r){const cr=r.channels.find(x=>x.channel_id===channel.id);if(cr){const field=kind==="quiz"?"morning_quiz_status":"evening_explanation_status";cr[field]=input.checked?"published":"not_published";cr[kind==="quiz"?"morning_published_at":"evening_published_at"]=input.checked?new Date().toISOString():null;addAudit(r,kind+(input.checked?"_published":"_unconfirmed"),channel.name);h.audit=h.audit||[];h.audit.push({at:new Date().toISOString(),question_id:r.question_id,event:kind+(input.checked?"_published":"_unconfirmed"),channel:channel.id});if(kind==="quiz"&&input.checked){h.usedIds=h.usedIds||[];if(!h.usedIds.includes(r.question_id))h.usedIds.push(r.question_id)}else if(kind==="quiz"&&!input.checked&&!r.channels.some(x=>x.morning_quiz_status==="published")){h.usedIds=(h.usedIds||[]).filter(id=>id!==r.question_id)}saveHistory(h);renderRegister()}}});
+   input.addEventListener("change",()=>{const latest=getPublishState();latest[i]=latest[i]||{};latest[i][kind]=input.checked;setPublishState(latest);const h=readHistory(),r=(h.records||[]).find(x=>x.quiz_date===$("quizDate").value&&x.question_id===String(current.id));if(r){const cr=r.channels.find(x=>x.channel_id===channel.id);if(cr){const field=kind==="quiz"?"morning_quiz_status":"evening_explanation_status";cr[field]=input.checked?"published":"not_published";cr[kind==="quiz"?"morning_published_at":"evening_published_at"]=input.checked?new Date().toISOString():null;addAudit(r,kind+(input.checked?"_published":"_unconfirmed"),channel.name);h.audit=h.audit||[];h.audit.push({at:new Date().toISOString(),question_id:r.question_id,event:kind+(input.checked?"_published":"_unconfirmed"),channel:channel.id});if(kind==="quiz"&&input.checked){h.usedIds=h.usedIds||[];if(!h.usedIds.includes(r.question_id))h.usedIds.push(r.question_id)}else if(kind==="quiz"&&!input.checked&&!r.channels.some(x=>x.morning_quiz_status==="published")){h.usedIds=(h.usedIds||[]).filter(id=>id!==r.question_id)}saveHistory(h).then(()=>{$("cloudStatus").textContent="Publication status saved to central database."}).catch(err=>{$("cloudStatus").textContent="Central status update failed: "+err.message;alert("Status update failed: "+err.message)});renderRegister()}}});
    const text=document.createElement("span");text.textContent=label;wrap.append(input,text);row.appendChild(wrap);
   });
   tracker.appendChild(row);
@@ -148,6 +165,35 @@ $("copyExplanation").onclick=async()=>{
  const text="MEDPATH Daily Quiz — Answer & Explanation\nCorrect answer: "+String.fromCharCode(65+current.correctIndex)+". "+current.options[current.correctIndex]+"\n\n"+(current.explanation||"");
  try{await navigator.clipboard.writeText(text);alert("Answer and explanation copied.")}catch(e){alert(text)}
 };
+async function startCloudAdmin(){
+ const gate=$("cloudGate"),form=$("cloudLogin"),message=$("cloudLoginMessage"),button=$("cloudLoginButton");
+ const store=window.MEDPATHDailyQuizStore;
+ if(!store||!store.configured){message.textContent="Supabase configuration could not be loaded. Please check assets/js/supabase-config.js and reload.";return}
+ async function unlock(){
+  try{
+   await store.requireAdmin();
+   const history=await store.loadHistory();
+   window.__MEDPATH_DAILY_QUIZ_HISTORY=history;
+   localStorage.setItem(key,JSON.stringify(history));
+   document.body.classList.add("authenticated");
+   gate.classList.add("hidden");
+   $("cloudStatus").textContent="Central Publication Register: connected · authenticated administrator.";
+   renderRegister();
+  }catch(err){
+   message.textContent=err.message||String(err);
+   $("cloudStatus").textContent="Admin authentication required.";
+  }
+ }
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();button.disabled=true;message.textContent="Signing in…";
+  try{await store.signIn($("cloudEmail").value.trim(),$("cloudPassword").value);await unlock()}
+  catch(err){message.textContent=err.message||String(err)}
+  finally{button.disabled=false}
+ });
+ try{const session=await store.getSession();if(session)await unlock();else message.textContent="Please sign in to continue."}
+ catch(err){message.textContent=err.message||String(err)}
+}
+startCloudAdmin();
 renderRegister();
 })();
 </script></body></html>
