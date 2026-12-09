@@ -1,0 +1,2 @@
+# Local Supabase project credentials (public anon key only; never commit config)
+assets/js/supabase-config.js
