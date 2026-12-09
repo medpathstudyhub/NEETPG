@@ -74,19 +74,14 @@ function pickQuestion(forceDifferent){
  const candidates=bank.filter(q=>String(q.subject||"").toLowerCase()===subject.toLowerCase()&&q.type==="mcq"&&Array.isArray(q.options)&&q.options.length===4&&Number.isInteger(q.correctIndex)&&q.correctIndex>=0&&q.correctIndex<4&&q.text);
  const fresh=candidates.filter(q=>!used.has(String(q.id)));
  let pool=fresh;
- if(!pool.length){alert(candidates.length?"All eligible questions in "+subject+" have already been published. No question will be repeated.":"No eligible four-option MCQs found for "+subject+".");return}
+ if(forceDifferent&&current) pool=fresh.filter(q=>String(q.id)!==String(current.id));
+ if(!pool.length){
+  alert(forceDifferent&&fresh.length?"There is no other unpublished question available in "+subject+".":"All eligible questions in "+subject+" have already been published, or no eligible four-option MCQs were found. No question will be repeated.");
+  return;
+ }
  const date=$("quizDate").value||iso(today);
  const seed=Array.from(date+subject).reduce((a,c)=>a+c.charCodeAt(0),0);
- let selected=pool[seed%pool.length];
- if(forceDifferent&&current&&pool.length>1){
-  const currentId=String(current.id);
-  const currentIndex=pool.findIndex(q=>String(q.id)===currentId);
-  selected=pool[(currentIndex>=0?currentIndex+1:seed%pool.length)%pool.length];
- }
- if(forceDifferent&&current&&String(selected.id)===String(current.id)&&candidates.length>1){
-  const alternatives=candidates.filter(q=>String(q.id)!==String(current.id));
-  selected=alternatives[0];
- }
+ const selected=pool[seed%pool.length];
  current=selected;approved=false;render();
 }
 function render(){
