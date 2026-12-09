@@ -175,11 +175,41 @@
         approved_at: record.approved_at || new Date().toISOString(),
         created_by: user.id
       };
-      const { data: saved, error: saveError } = await client
+      // Update only editable columns on an existing row. In particular, never
+      // overwrite published_at with a null default during a later sync.
+      const { data: existingRow, error: existingError } = await client
         .from("daily_quiz_publications")
-        .upsert(row, { onConflict: "quiz_date,question_id" })
         .select("id,publication_id,published_at")
-        .single();
+        .eq("quiz_date", quizDate)
+        .eq("question_id", qid)
+        .maybeSingle();
+      if (existingError) throw existingError;
+      let saved, saveError;
+      if (existingRow) {
+        const updateResult = await client
+          .from("daily_quiz_publications")
+          .update({
+            subject: row.subject,
+            topic: row.topic,
+            snapshot: row.snapshot,
+            approval_status: row.approval_status,
+            approved_at: row.approved_at,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", existingRow.id)
+          .select("id,publication_id,published_at")
+          .single();
+        saved = updateResult.data;
+        saveError = updateResult.error;
+      } else {
+        const insertResult = await client
+          .from("daily_quiz_publications")
+          .insert(row)
+          .select("id,publication_id,published_at")
+          .single();
+        saved = insertResult.data;
+        saveError = insertResult.error;
+      }
       if (saveError) throw saveError;
       record.db_id = saved.id;
       record.publication_id = saved.publication_id;
