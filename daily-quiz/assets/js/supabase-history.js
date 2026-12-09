@@ -228,6 +228,7 @@
             });
             if (rpcError) throw rpcError;
             lastStatus.set(k, wanted);
+            if (kind === "morning" && wanted === "published" && !record.published_at) record.published_at = new Date().toISOString();
           }
         }
       }
