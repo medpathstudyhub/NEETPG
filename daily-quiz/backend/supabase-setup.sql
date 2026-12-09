@@ -66,6 +66,30 @@ create index if not exists daily_quiz_publications_subject_idx
 create index if not exists daily_quiz_audit_publication_idx
   on public.daily_quiz_audit(publication_id, created_at);
 
+-- Published snapshots are immutable: once a morning quiz is confirmed, neither
+-- the permanent marker nor the exact published question snapshot can be cleared/rewritten.
+create or replace function public.daily_quiz_protect_published_snapshot()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if old.published_at is not null then
+    new.published_at := old.published_at;
+    new.snapshot := old.snapshot;
+    new.question_id := old.question_id;
+    new.quiz_date := old.quiz_date;
+    new.publication_id := old.publication_id;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists daily_quiz_keep_published_snapshot on public.daily_quiz_publications;
+create trigger daily_quiz_keep_published_snapshot
+before update on public.daily_quiz_publications
+for each row execute function public.daily_quiz_protect_published_snapshot();
+
 create or replace function public.daily_quiz_is_admin()
 returns boolean language sql stable security definer
 set search_path = public
