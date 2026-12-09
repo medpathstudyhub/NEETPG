@@ -154,11 +154,9 @@ begin
           updated_by=auth.uid(),updated_at=now()
       where publication_id=p_publication_id and channel_id=p_channel_id;
     if p_status='published' then
+      -- published_at is a permanent no-repeat marker. Never clear it,
+      -- even if an admin later corrects a channel-status checkbox.
       update public.daily_quiz_publications set published_at=coalesce(published_at,now()),updated_at=now()
-       where id=p_publication_id;
-    elsif not exists(select 1 from public.daily_quiz_channel_status
-       where publication_id=p_publication_id and morning_quiz_status='published') then
-      update public.daily_quiz_publications set published_at=null,updated_at=now()
        where id=p_publication_id;
     end if;
   else
