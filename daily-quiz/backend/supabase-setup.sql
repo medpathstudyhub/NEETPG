@@ -72,7 +72,7 @@ create or replace function public.daily_quiz_protect_published_snapshot()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if old.published_at is not null then
     new.published_at := old.published_at;
@@ -83,7 +83,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists daily_quiz_keep_published_snapshot on public.daily_quiz_publications;
 create trigger daily_quiz_keep_published_snapshot
