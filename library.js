@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fileSafe=s=>String(s||'file.pdf').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'').slice(-100)||'file.pdf';
 const isAdmin=()=>profile&&['admin','super_admin'].includes(profile.role);
 const isSuperAdmin=()=>profile&&profile.role==='super_admin';
-const normalizeMapping=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/^\\d+\\s*/,'').replace(/[^a-z0-9]+/g,' ').trim();
+const normalizeMapping=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/^\d+\s*/,'').replace(/[^a-z0-9]+/g,' ').trim();
 function chapterHasTestQuestions(chapter){
  if(!chapter||!chapter.subject||!chapter.topic||chapter.topic===TOPIC_MAPPING_PENDING)return false;
  const bank=Array.isArray(window.QUESTION_BANK)?window.QUESTION_BANK:[];
