@@ -197,3 +197,6 @@
 .lib-pdf-canvas-wrap{position:relative}
 .lib-pdf-highlight{position:absolute;pointer-events:none;overflow:visible;z-index:2}
 .lib-pdf-speaking-highlight{fill:rgba(255,218,74,.38);stroke:rgba(224,158,0,.75);stroke-width:1.2}
+
+.lib-pdf-speaking-highlight{fill:rgba(255,218,74,.42);stroke:rgba(224,158,0,.82);stroke-width:1.1}
+.lib-reader-settings select{max-width:190px}
