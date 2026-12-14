@@ -37,6 +37,17 @@
     return data.session;
   }
 
+  async function sendPasswordReset(email, redirectTo) {
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+  }
+
+  async function updatePassword(password) {
+    const { data, error } = await client.auth.updateUser({ password });
+    if (error) throw error;
+    return data.user;
+  }
+
   async function signOut() {
     const { error } = await client.auth.signOut();
     if (error) throw error;
@@ -272,6 +283,8 @@
     channels,
     getSession,
     signIn,
+    sendPasswordReset,
+    updatePassword,
     signOut,
     requireAdmin,
     loadHistory,

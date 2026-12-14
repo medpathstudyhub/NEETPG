@@ -21,6 +21,7 @@
     <label for="cloudPassword"><b>Password</b></label>
     <input id="cloudPassword" type="password" autocomplete="current-password" required>
     <button id="cloudLoginButton" type="submit">Sign in securely</button>
+    <p style="margin:12px 0 0;text-align:center"><a id="forgotPasswordLink" href="reset-password.html">Forgot password?</a></p>
     <p id="cloudLoginMessage" class="foot" role="status"></p>
   </form>
 </div>
@@ -179,6 +180,15 @@ async function startCloudAdmin(){
    $("cloudStatus").textContent="Admin authentication required.";
   }
  }
+ $("forgotPasswordLink").addEventListener("click",async event=>{
+  event.preventDefault();
+  const email=$("cloudEmail").value.trim();
+  if(!email){message.textContent="Enter your registered administrator email above, then select Forgot password."; $("cloudEmail").focus();return}
+  const link=event.currentTarget;link.style.pointerEvents="none";message.textContent="Sending a secure password-reset email…";
+  try{await store.sendPasswordReset(email,new URL("reset-password.html",window.location.href).href);message.textContent="If this email belongs to an account, Supabase will send a password-reset link. Check your inbox and spam folder."}
+  catch(err){message.textContent="Could not request a reset email: "+(err.message||String(err))}
+  finally{link.style.pointerEvents="auto"}
+ });
  form.addEventListener("submit",async event=>{
   event.preventDefault();button.disabled=true;message.textContent="Signing in…";
   try{await store.signIn($("cloudEmail").value.trim(),$("cloudPassword").value);await unlock()}
