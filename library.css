@@ -155,3 +155,39 @@
 .lib-chapter-panel{border-radius:12px;padding:12px 15px}
 @media(max-width:1050px){.lib-reader-layout{grid-template-columns:170px minmax(0,1fr);grid-template-rows:minmax(300px,1fr) minmax(150px,.42fr)}}
 @media(max-width:680px){.lib-reader{padding:8px}.lib-reader-head{margin:-8px -8px 0;padding:10px}.lib-reader-layout{gap:9px}.lib-reader-index{max-height:130px}.lib-pdf-canvas-wrap{height:56vh;min-height:320px;max-height:56vh;padding:8px}.lib-reader-text{max-height:28vh;font-size:.9rem}.lib-reader-bookmarks-panel{padding:6px 0}.lib-reader-tools .btn{min-height:36px}}
+
+
+/* Student reader: PDF-first layout and independently collapsible side panels */
+.lib-reader{inset:1vh 1vw;height:98vh;max-height:98vh;display:flex;flex-direction:column;overflow:hidden;padding:14px 18px}
+.lib-reader-head{flex:0 0 auto;padding-bottom:8px}
+.lib-reader-tools{flex:0 0 auto;padding:8px 0;gap:7px}
+.lib-reader-progress{flex:0 0 auto;padding:3px 0 7px}
+.lib-reader-bookmarks-panel{flex:0 0 auto;padding:6px 0 8px}
+.lib-reader-layout{flex:1 1 auto;min-height:0;grid-template-columns:minmax(175px,.48fr) minmax(0,2.15fr) minmax(225px,.62fr);gap:10px;align-items:stretch;padding-top:8px}
+.lib-reader-index,.lib-reader-text{min-height:0;max-height:none;height:100%;overflow:auto}
+.lib-pdf-canvas-wrap{height:100%;min-height:0;max-height:none;overflow:auto;padding:10px;align-items:flex-start}
+.lib-pdf-canvas-wrap canvas{max-width:100%;height:auto}
+.lib-reader-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-14px;background:#fff;padding:2px 0 8px;z-index:2}
+.lib-reader-panel-head h3{margin:0}
+.lib-panel-toggle{font-size:.76rem;padding:5px 9px;white-space:nowrap}
+.lib-reader.is-index-collapsed .lib-reader-index{display:none}
+.lib-reader.is-text-collapsed .lib-reader-text{display:none}
+.lib-reader.is-index-collapsed .lib-reader-layout{grid-template-columns:minmax(0,1fr) minmax(225px,.42fr)}
+.lib-reader.is-index-collapsed.is-text-collapsed .lib-reader-layout{grid-template-columns:minmax(0,1fr)}
+.lib-reader.is-text-collapsed:not(.is-index-collapsed) .lib-reader-layout{grid-template-columns:minmax(175px,.35fr) minmax(0,1fr)}
+.lib-reader.is-index-collapsed .lib-reader-index,.lib-reader.is-text-collapsed .lib-reader-text{display:none}
+@media(max-width:900px){
+ .lib-reader{padding:10px}
+ .lib-reader-layout{grid-template-columns:minmax(145px,.42fr) minmax(0,1.58fr) minmax(190px,.55fr)}
+}
+@media(max-width:680px){
+ .lib-reader{inset:0;height:100dvh;max-height:100dvh;padding:8px;overflow:auto}
+ .lib-reader-layout{display:flex;flex-direction:column;overflow:visible;min-height:0}
+ .lib-reader-index{height:auto;max-height:22vh;flex:0 0 auto}
+ .lib-pdf-canvas-wrap{height:62vh;min-height:320px;max-height:62vh;flex:0 0 auto}
+ .lib-reader-text{height:auto;max-height:24vh;flex:0 0 auto}
+ .lib-reader.is-index-collapsed .lib-reader-layout,.lib-reader.is-text-collapsed .lib-reader-layout{display:flex}
+ .lib-reader.is-index-collapsed .lib-pdf-canvas-wrap{order:1}
+ .lib-reader.is-text-collapsed .lib-pdf-canvas-wrap{order:1}
+ .lib-reader.is-index-collapsed.is-text-collapsed .lib-pdf-canvas-wrap{height:72vh;max-height:72vh}
+}
