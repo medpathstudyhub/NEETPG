@@ -17,7 +17,7 @@ function toggleReaderFocus(){setReaderFocus(!$('readerModal').classList.contains
 function pageSentences(s){
  const raw=String(s||''),parts=(raw.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[raw]).map(x=>x.trim()).filter(Boolean),out=[];
  for(let i=0;i<parts.length;i++){
-  const current=parts[i],next=parts[i+1],numbered=current.match(/^(.*\\S)\\s+(\\d{1,3})\\.$/);
+  const current=parts[i],next=parts[i+1],numbered=current.match(/^(.*\S)\s+(\d{1,3})\.$/);
   if(numbered&&next&&/^[A-Z]/.test(next)){
    out.push(numbered[1].trim());
    parts[i+1]=numbered[2]+'. '+next;
