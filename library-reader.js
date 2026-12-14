@@ -14,7 +14,17 @@ function toggleBookmark(){if(!doc)return;if(readerBookmarks.includes(pageNo))rea
 function setSpeechSegment(text){const el=$('readerSpeechCurrent');if(el)el.textContent=text||'Ready to read.'}
 function setReaderFocus(enabled){const modal=$('readerModal');modal.classList.toggle('is-focus-reading',!!enabled);const button=$('readerFocusToggle');if(button){button.textContent=enabled?'Show progress & bookmarks':'Focus reading';button.setAttribute('aria-pressed',enabled?'true':'false')}}
 function toggleReaderFocus(){setReaderFocus(!$('readerModal').classList.contains('is-focus-reading'))}
-function pageSentences(s){return (String(s||'').match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[String(s||'')]).map(x=>x.trim()).filter(Boolean)}
+function pageSentences(s){
+ const raw=String(s||''),parts=(raw.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[raw]).map(x=>x.trim()).filter(Boolean),out=[];
+ for(let i=0;i<parts.length;i++){
+  const current=parts[i],next=parts[i+1],numbered=current.match(/^(.*\\S)\\s+(\\d{1,3})\\.$/);
+  if(numbered&&next&&/^[A-Z]/.test(next)){
+   out.push(numbered[1].trim());
+   parts[i+1]=numbered[2]+'. '+next;
+  }else out.push(current);
+ }
+ return out.filter(Boolean)
+}
 function renderExtractedText(text){const box=$('readerText');box.replaceChildren();if(!text){box.textContent='No selectable text on this page. This may be a scanned page; OCR is needed before narration.';return}pageSentences(text).forEach((sentence,index)=>{const span=document.createElement('span');span.className='lib-reader-sentence';span.dataset.sentence=String(index);span.textContent=sentence+' ';box.appendChild(span)})}
 function highlightSentence(index){document.querySelectorAll('#readerText .lib-reader-sentence').forEach((el,i)=>el.classList.toggle('is-speaking',i===index));const active=$('#readerText .lib-reader-sentence.is-speaking');if(active)active.scrollIntoView({block:'nearest',behavior:'smooth'})}
 function clearSentenceHighlight(){document.querySelectorAll('#readerText .lib-reader-sentence.is-speaking').forEach(el=>el.classList.remove('is-speaking'))}
