@@ -191,3 +191,9 @@
  .lib-reader.is-text-collapsed .lib-pdf-canvas-wrap{order:1}
  .lib-reader.is-index-collapsed.is-text-collapsed .lib-pdf-canvas-wrap{height:72vh;max-height:72vh}
 }
+
+
+/* Sentence narration highlight drawn over the original PDF page */
+.lib-pdf-canvas-wrap{position:relative}
+.lib-pdf-highlight{position:absolute;pointer-events:none;overflow:visible;z-index:2}
+.lib-pdf-speaking-highlight{fill:rgba(255,218,74,.38);stroke:rgba(224,158,0,.75);stroke-width:1.2}
