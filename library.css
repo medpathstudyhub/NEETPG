@@ -137,3 +137,21 @@
 .lib-outline-draft-row small{grid-column:2/-1;color:#64798a}
 .lib-outline-check{display:flex!important;align-items:center;gap:6px}
 @media(max-width:850px){.lib-outline-draft-row{grid-template-columns:1fr 1fr}.lib-outline-draft-row small{grid-column:1/-1}}
+
+
+/* MEDPATH Digital Library — reader comfort and chapter test controls */
+.lib-test-toggle-field{display:flex!important;grid-column:1/-1;align-items:center;gap:9px;font-weight:700;color:#23465f}
+.lib-test-toggle-field input{width:18px;height:18px;accent-color:var(--lib-teal)}
+.lib-test-admin-status{font-size:.82rem!important;color:#365a70!important}
+.lib-reader{background:#f4f7fa}
+.lib-reader-layout{grid-template-columns:minmax(190px,.62fr) minmax(420px,1.9fr) minmax(250px,.78fr);gap:14px}
+.lib-pdf-canvas-wrap{background:#e5ebf0;border-color:#d3dee7}
+.lib-reader-index,.lib-reader-text{background:#fff;border-color:#d7e1e9}
+.lib-reader-index{padding:14px}
+.lib-reader-text{line-height:1.8;font-size:.94rem}
+.lib-reader-head{box-shadow:0 2px 8px #0c2b4514}
+.lib-reader-tools{row-gap:8px}
+.lib-reader-tools .btn:focus-visible,.lib-outline-item:focus-visible{outline:3px solid #55b9b0;outline-offset:2px}
+.lib-chapter-panel{border-radius:12px;padding:12px 15px}
+@media(max-width:1050px){.lib-reader-layout{grid-template-columns:170px minmax(0,1fr);grid-template-rows:minmax(300px,1fr) minmax(150px,.42fr)}}
+@media(max-width:680px){.lib-reader{padding:8px}.lib-reader-head{margin:-8px -8px 0;padding:10px}.lib-reader-layout{gap:9px}.lib-reader-index{max-height:130px}.lib-pdf-canvas-wrap{height:56vh;min-height:320px;max-height:56vh;padding:8px}.lib-reader-text{max-height:28vh;font-size:.9rem}.lib-reader-bookmarks-panel{padding:6px 0}.lib-reader-tools .btn{min-height:36px}}
